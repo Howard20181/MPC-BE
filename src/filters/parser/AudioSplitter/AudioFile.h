@@ -53,7 +53,7 @@ protected:
 
 	DWORD m_nAvgBytesPerSec = 0;
 
-	CAPETag* m_pAPETag = nullptr;
+	std::unique_ptr<CAPETag> m_pAPETag;
 	std::unique_ptr<CID3Tag> m_pID3Tag;
 
 public:

@@ -42,8 +42,6 @@
 
 CAudioFile::~CAudioFile()
 {
-	SAFE_DELETE(m_pAPETag);
-
 	m_pFile = nullptr;
 }
 
@@ -173,7 +171,7 @@ bool CAudioFile::SetMediaType(CMediaType& mt)
 void CAudioFile::SetProperties(IBaseFilter* pBF)
 {
 	if (m_pAPETag) {
-		SetAPETagProperties(pBF, m_pAPETag);
+		SetAPETagProperties(pBF, m_pAPETag.get());
 	}
 
 	if (m_pID3Tag) {
@@ -190,8 +188,8 @@ bool CAudioFile::ReadApeTag(size_t& size)
 		BYTE buf[APE_TAG_FOOTER_BYTES] = {};
 		m_pFile->Seek(end_pos - APE_TAG_FOOTER_BYTES);
 		if (m_pFile->ByteRead(buf, APE_TAG_FOOTER_BYTES) == S_OK) {
-			SAFE_DELETE(m_pAPETag);
-			m_pAPETag = DNew CAPETag;
+			m_pAPETag.reset(DNew CAPETag);
+
 			if (m_pAPETag->ReadFooter(buf, APE_TAG_FOOTER_BYTES) && m_pAPETag->GetTagSize()) {
 				size = m_pAPETag->GetTagSize();
 				if (size < (size_t)end_pos) {
@@ -204,7 +202,7 @@ bool CAudioFile::ReadApeTag(size_t& size)
 			}
 
 			if (m_pAPETag->TagItems.empty()) {
-				SAFE_DELETE(m_pAPETag);
+				m_pAPETag.reset();
 			} else {
 				return true;
 			}
